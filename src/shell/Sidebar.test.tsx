@@ -3,9 +3,11 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import mainSource from '../main.tsx?raw'
+import { drawingPath } from '../drawing/paths.ts'
 import { isMusicRoute } from '../music/paths.ts'
 import { pickleballPath } from '../pickleball/paths.ts'
 import { ThemeProvider } from '../theme/ThemeProvider.tsx'
+import appSource from '../App.tsx?raw'
 import shellSource from './AppShell.tsx?raw'
 import { Header } from './Header.tsx'
 import { Sidebar } from './Sidebar.tsx'
@@ -177,5 +179,39 @@ describe('Sidebar health menu', () => {
     expect(sidebarSource).toContain('pickleballPath')
     expect(shellSource).toContain('isMusicRoute')
     expect(shellSource).not.toContain('pickleball')
+  })
+
+  it('opens Drawing under Projects and leaves /projects in place', () => {
+    const home = sidebar('/')
+    const drawing = sidebar(drawingPath)
+    const entertainment = drawing.indexOf('>Entertainment<')
+    const projects = drawing.indexOf('>Projects<')
+    const settings = drawing.indexOf('>Settings<')
+    const child = drawing.indexOf('>Drawing<')
+    const header = renderToStaticMarkup(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={[drawingPath]}>
+          <Header sidebarHidden={false} onSidebarToggle={() => {}} />
+        </MemoryRouter>
+      </ThemeProvider>,
+    )
+
+    expect(entertainment).toBeLessThan(projects)
+    expect(projects).toBeLessThan(settings)
+    const beforeProjects = drawing.slice(0, projects)
+    expect(home).not.toContain('>Drawing<')
+    expect(beforeProjects.lastIndexOf('<button')).toBeGreaterThan(beforeProjects.lastIndexOf('<a '))
+    expect(drawing).not.toContain('href="/projects"')
+    expect(child).toBeGreaterThan(projects)
+    expect(drawing).toContain('href="/projects/drawing"')
+    expect(drawing).toContain('nav-child')
+    expect(drawing).toContain('aria-current="page"')
+    expect(header).toContain('Drawing')
+    expect(sidebarSource).toContain('Folder')
+    expect(sidebarSource).toContain('Pencil')
+    expect(sidebarSource).toContain('setProjectsOpen((open) => !open)')
+    expect(sidebarSource).toContain('setProjectsOpen(false)')
+    expect(appSource).toContain('path="projects" element={<EmptyDestinationPage />}')
+    expect(appSource).toContain('path="projects/drawing" element={<DrawingPage />}')
   })
 })

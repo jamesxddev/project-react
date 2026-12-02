@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router'
 import { musicPath, musicSearchPath } from './music/paths.ts'
 import { pickleballPath } from './pickleball/paths.ts'
 import { AccountPage } from './pages/AccountPage.tsx'
+import { DrawingPage } from './pages/DrawingPage.tsx'
 import { EmptyDestinationPage } from './pages/EmptyDestinationPage.tsx'
 import { HomePage } from './pages/HomePage.tsx'
 import { MusicPage } from './pages/MusicPage.tsx'
@@ -17,6 +18,7 @@ export default function App() {
       <Route element={<AppShell />}>
         <Route index element={<HomePage />} />
         <Route path="projects" element={<EmptyDestinationPage />} />
+        <Route path="projects/drawing" element={<DrawingPage />} />
         <Route path="settings" element={<EmptyDestinationPage />} />
         <Route path="account" element={<AccountPage />} />
         <Route path="health/protein-calculator" element={<ProteinCalculatorPage />} />

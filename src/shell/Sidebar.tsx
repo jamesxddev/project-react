@@ -8,11 +8,13 @@ import {
   HeartPulse,
   House,
   Music,
+  Pencil,
   Settings,
   Timer,
 } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router'
 import { account, product } from '../content/placeholders.ts'
+import { drawingPath, isDrawingRoute } from '../drawing/paths.ts'
 import { isMusicRoute, musicPath } from '../music/paths.ts'
 import { pickleballPath } from '../pickleball/paths.ts'
 import { ProfileAvatar } from './ProfileAvatar.tsx'
@@ -38,18 +40,22 @@ export function Sidebar({
   const { pathname } = useLocation()
   const healthForced = isHealthRoute(pathname)
   const musicForced = isEntertainmentRoute(pathname)
+  const projectsForced = isDrawingRoute(pathname)
   const [healthOpen, setHealthOpen] = useState(false)
   const [musicOpen, setMusicOpen] = useState(initialEntertainmentOpen)
+  const [projectsOpen, setProjectsOpen] = useState(false)
   const [trackedPath, setTrackedPath] = useState(pathname)
 
   if (trackedPath !== pathname) {
     setTrackedPath(pathname)
     if (isHealthRoute(trackedPath)) setHealthOpen(false)
     if (isEntertainmentRoute(trackedPath)) setMusicOpen(false)
+    if (isDrawingRoute(trackedPath)) setProjectsOpen(false)
   }
 
   const healthExpanded = healthForced || healthOpen
   const musicExpanded = musicForced || musicOpen
+  const projectsExpanded = projectsForced || projectsOpen
 
   function toggleHealth() {
     if (healthForced) return
@@ -59,6 +65,10 @@ export function Sidebar({
   function toggleEntertainment() {
     if (musicForced) return
     setMusicOpen((open) => !open)
+  }
+
+  function toggleProjects() {
+    setProjectsOpen((open) => !open)
   }
 
   return (
@@ -134,10 +144,26 @@ export function Sidebar({
             ) : null}
           </li>
           <li>
-            <NavLink to="/projects" className="nav-link">
+            <button
+              type="button"
+              className="nav-link nav-group"
+              aria-expanded={projectsExpanded}
+              onClick={toggleProjects}
+            >
               <Folder className="nav-icon" aria-hidden="true" />
               <span>Projects</span>
-            </NavLink>
+              <ChevronDown className="nav-chevron" aria-hidden="true" />
+            </button>
+            {projectsExpanded ? (
+              <ul className="nav-children">
+                <li>
+                  <NavLink to={drawingPath} className="nav-link nav-child">
+                    <Pencil className="nav-icon" aria-hidden="true" />
+                    <span>Drawing</span>
+                  </NavLink>
+                </li>
+              </ul>
+            ) : null}
           </li>
           <li>
             <NavLink to="/settings" className="nav-link">

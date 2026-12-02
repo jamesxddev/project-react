@@ -1,4 +1,5 @@
 :root {
+  --drawing-paper: #f4f0e6;
   --page: #111113;
   --surface: #1c1c1f;
   --text: #f5f5f4;
@@ -29,6 +30,7 @@
 }
 
 :root[data-theme='light'] {
+  --drawing-paper: #f4f0e6;
   --page: #f6f6f4;
   --surface: #ffffff;
   --text: #1a1a1a;
@@ -1788,4 +1790,94 @@ button.nav-link {
   .timer-row {
     transition: none;
   }
+}
+
+.shell-body:has(.drawing-page) {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.drawing-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.drawing-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  overflow-x: auto;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.drawing-toolbar .icon-button[aria-pressed='true'],
+.drawing-swatch[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.drawing-swatches,
+.drawing-widths,
+.drawing-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.drawing-swatch {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.drawing-width span {
+  display: block;
+  width: 1.25rem;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.drawing-confirm {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.drawing-confirm button {
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--hover);
+  color: inherit;
+  cursor: pointer;
+}
+
+.drawing-board {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: var(--drawing-paper);
+  touch-action: none;
+  user-select: none;
+}
+
+.drawing-board canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
 }
