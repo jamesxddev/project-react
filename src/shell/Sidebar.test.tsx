@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import mainSource from '../main.tsx?raw'
 import { drawingPath } from '../drawing/paths.ts'
+import { worldClockPath } from '../world-clock/paths.ts'
 import { isMusicRoute } from '../music/paths.ts'
 import { pickleballPath } from '../pickleball/paths.ts'
 import { ThemeProvider } from '../theme/ThemeProvider.tsx'
@@ -213,5 +214,32 @@ describe('Sidebar health menu', () => {
     expect(sidebarSource).toContain('setProjectsOpen(false)')
     expect(appSource).toContain('path="projects" element={<EmptyDestinationPage />}')
     expect(appSource).toContain('path="projects/drawing" element={<DrawingPage />}')
+  })
+
+  it('opens World Clock under Projects after Drawing', () => {
+    const home = sidebar('/')
+    const page = sidebar(worldClockPath)
+    const drawing = page.indexOf('>Drawing<')
+    const clock = page.indexOf('>World Clock<')
+    const header = renderToStaticMarkup(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={[worldClockPath]}>
+          <Header sidebarHidden={false} onSidebarToggle={() => {}} />
+        </MemoryRouter>
+      </ThemeProvider>,
+    )
+
+    expect(home).not.toContain('>World Clock<')
+    expect(drawing).toBeGreaterThan(page.indexOf('>Projects<'))
+    expect(clock).toBeGreaterThan(drawing)
+    expect(page).toContain('href="/projects/world-clock"')
+    expect(page).toContain('href="/projects/drawing"')
+    expect(page).toContain('nav-child')
+    expect(page).toContain('aria-expanded="true"')
+    expect(page).toContain('aria-current="page"')
+    expect(header).toContain('World Clock')
+    expect(sidebarSource).toContain('Clock')
+    expect(sidebarSource).toContain('isWorldClockRoute')
+    expect(appSource).toContain('path="projects/world-clock" element={<WorldClockPage />}')
   })
 })

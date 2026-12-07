@@ -3,6 +3,7 @@ import { musicPath, musicSearchPath } from './music/paths.ts'
 import { pickleballPath } from './pickleball/paths.ts'
 import { AccountPage } from './pages/AccountPage.tsx'
 import { DrawingPage } from './pages/DrawingPage.tsx'
+import { WorldClockPage } from './pages/WorldClockPage.tsx'
 import { EmptyDestinationPage } from './pages/EmptyDestinationPage.tsx'
 import { HomePage } from './pages/HomePage.tsx'
 import { MusicPage } from './pages/MusicPage.tsx'
@@ -19,6 +20,7 @@ export default function App() {
         <Route index element={<HomePage />} />
         <Route path="projects" element={<EmptyDestinationPage />} />
         <Route path="projects/drawing" element={<DrawingPage />} />
+        <Route path="projects/world-clock" element={<WorldClockPage />} />
         <Route path="settings" element={<EmptyDestinationPage />} />
         <Route path="account" element={<AccountPage />} />
         <Route path="health/protein-calculator" element={<ProteinCalculatorPage />} />

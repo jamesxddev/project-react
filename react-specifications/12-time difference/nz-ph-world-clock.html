@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>World Clock · New Zealand ⇄ Philippines</title>
+<style>
+  :root{
+    --bg:#f2f5f9; --card:#ffffff; --ink:#1b2a3a; --muted:#6b7a8c; --line:#e3e8ef;
+    --nz:#1f6feb; --nz-soft:#e7f0ff; --ph:#16a34a; --ph-soft:#e6f7ec;
+    --work:#dff3e6; --eve:#fff1d6; --night:#e4e7f2; --accent:#f59e0b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  .wrap{max-width:1100px;margin:0 auto;padding:28px 20px 48px}
+  header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+  header h1{margin:0;font-size:24px;letter-spacing:.2px}
+  header p{margin:4px 0 0;color:var(--muted);font-size:14px}
+  .diff-pill{background:#1b2a3a;color:#fff;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600}
+  .section-title{font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700;margin:26px 0 10px}
+
+  /* ---------- Current time ---------- */
+  .now-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:stretch}
+  .clock-card{background:var(--card);border-radius:18px;padding:22px;display:flex;gap:20px;align-items:center;box-shadow:0 2px 10px rgba(20,40,70,.06);border-top:6px solid var(--c)}
+  .clock-card.nz{--c:var(--nz);--soft:var(--nz-soft)}
+  .clock-card.ph{--c:var(--ph);--soft:var(--ph-soft)}
+  .clock-card svg{flex:0 0 110px}
+  .zone-name{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .zone-name .tag{font-size:11px;background:var(--soft);color:var(--c);padding:2px 8px;border-radius:999px;font-weight:700}
+  .big-time{font-size:46px;font-weight:700;line-height:1.05;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+  .big-time small{font-size:20px;font-weight:600;margin-left:4px;color:var(--muted)}
+  .date-line{color:var(--muted);font-size:14px}
+  .period{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px}
+  .arrow-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);font-size:13px;text-align:center;min-width:110px}
+  .arrow-mid .hrs{font-size:28px;font-weight:800;color:var(--ink)}
+
+  /* ---------- Converter ---------- */
+  .converter{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 2px 10px rgba(20,40,70,.06)}
+  .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+  .field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.8px}
+  .field input{font:inherit;font-size:18px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fbfcfe;color:var(--ink)}
+  .field input:focus{outline:none;border-color:var(--nz)}
+  .dir-toggle{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+  .dir-toggle button{font:inherit;font-size:14px;font-weight:600;border:0;background:#fbfcfe;padding:12px 14px;cursor:pointer;color:var(--muted)}
+  .dir-toggle button.active{background:var(--ink);color:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{font:inherit;font-size:13px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer}
+  .chip:hover{border-color:var(--ink)}
+  .chip.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .btn-now{font:inherit;font-size:13px;border:0;background:var(--accent);color:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:600}
+
+  .result{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:22px}
+  .res-box{border-radius:16px;padding:20px;text-align:center;background:var(--soft);border:2px solid var(--c)}
+  .res-box.nz{--c:var(--nz);--soft:var(--nz-soft)}
+  .res-box.ph{--c:var(--ph);--soft:var(--ph-soft)}
+  .res-box .lbl{font-size:13px;font-weight:700;color:var(--c);text-transform:uppercase;letter-spacing:1px}
+  .res-box .t{font-size:52px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;margin:6px 0}
+  .res-box .d{font-size:15px;color:var(--ink)}
+  .res-box .badge{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:#fff;color:var(--c)}
+  .equals{font-size:34px;font-weight:800;color:var(--muted)}
+  .summary{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#f7f9fc;border:1px dashed #cbd5e1;border-radius:12px;padding:12px 16px;font-size:14px}
+  .summary b{color:var(--ink)}
+  .copy{font:inherit;font-size:13px;border:1.5px solid var(--ink);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600}
+  .countdown{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
+
+  /* ---------- Timeline ---------- */
+  .timeline{background:var(--card);border-radius:18px;padding:18px 22px 22px;box-shadow:0 2px 10px rgba(20,40,70,.06);overflow-x:auto}
+  .tl-row{display:grid;grid-template-columns:120px repeat(24,minmax(34px,1fr));gap:3px;margin-bottom:4px;min-width:980px}
+  .tl-label{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+  .tl-cell{height:44px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:600;cursor:pointer;position:relative;font-variant-numeric:tabular-nums;transition:transform .1s}
+  .tl-cell:hover{transform:translateY(-2px)}
+  .tl-cell small{font-size:9px;font-weight:600;opacity:.7}
+  .w{background:var(--work)} .e{background:var(--eve)} .n{background:var(--night);color:#56607a}
+  .tl-cell.sel{outline:3px solid var(--accent);outline-offset:1px;z-index:1}
+  .tl-cell.now::after{content:"NOW";position:absolute;top:-9px;font-size:8px;background:#ef4444;color:#fff;padding:1px 4px;border-radius:4px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+  .hint{font-size:12px;color:var(--muted);margin:0 0 12px}
+
+  @media (max-width:760px){
+    .now-grid,.result{grid-template-columns:1fr}
+    .arrow-mid{flex-direction:row;gap:8px}
+    .equals{text-align:center}
+    .big-time{font-size:38px}
+    .res-box .t{font-size:42px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>🌏 World Clock · New Zealand ⇄ Philippines</h1>
+      <p>See the live time in both places, and convert any meeting time in one glance.</p>
+    </div>
+    <div class="diff-pill" id="diffPill">—</div>
+  </header>
+
+  <!-- CURRENT TIME -->
+  <div class="section-title">① Current time</div>
+  <div class="now-grid">
+    <div class="clock-card ph">
+      <svg viewBox="0 0 100 100" id="dialPH"></svg>
+      <div>
+        <div class="zone-name">🇵🇭 Philippines <span class="tag" id="offPH">UTC+8</span></div>
+        <div class="big-time" id="timePH">--:--</div>
+        <div class="date-line" id="datePH">—</div>
+        <span class="period" id="perPH"></span>
+      </div>
+    </div>
+
+    <div class="arrow-mid">
+      <div>NZ is</div>
+      <div class="hrs" id="midHrs">—</div>
+      <div id="midTxt">ahead of PH</div>
+    </div>
+
+    <div class="clock-card nz">
+      <svg viewBox="0 0 100 100" id="dialNZ"></svg>
+      <div>
+        <div class="zone-name">🇳🇿 New Zealand <span class="tag" id="offNZ">UTC+13</span></div>
+        <div class="big-time" id="timeNZ">--:--</div>
+        <div class="date-line" id="dateNZ">—</div>
+        <span class="period" id="perNZ"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONVERTER -->
+  <div class="section-title">② Given time → equivalent time</div>
+  <div class="converter">
+    <div class="controls">
+      <div class="field">
+        <label>The time given is in</label>
+        <div class="dir-toggle">
+          <button id="dirNZ" class="active">🇳🇿 NZ time</button>
+          <button id="dirPH">🇵🇭 PH time</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="inDate" />
+      </div>
+      <div class="field">
+        <label>Time</label>
+        <input type="time" id="inTime" value="11:00" />
+      </div>
+      <button class="btn-now" id="btnNow">Use current time</button>
+    </div>
+
+    <div class="chips" id="chips"></div>
+
+    <div class="result">
+      <div class="res-box" id="boxFrom">
+        <div class="lbl" id="fromLbl">New Zealand</div>
+        <div class="t" id="fromTime">--</div>
+        <div class="d" id="fromDate">—</div>
+        <span class="badge" id="fromBadge"></span>
+      </div>
+      <div class="equals">=</div>
+      <div class="res-box" id="boxTo">
+        <div class="lbl" id="toLbl">Philippines</div>
+        <div class="t" id="toTime">--</div>
+        <div class="d" id="toDate">—</div>
+        <span class="badge" id="toBadge"></span>
+      </div>
+    </div>
+    <div class="countdown" id="countdown"></div>
+
+    <div class="summary">
+      <div id="summaryText">—</div>
+      <button class="copy" id="btnCopy">📋 Copy</button>
+    </div>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="section-title">③ 24-hour side-by-side view</div>
+  <div class="timeline">
+    <p class="hint">Each column is the same moment. Click any hour to set it as the given time.</p>
+    <div class="tl-row" id="rowFrom"></div>
+    <div class="tl-row" id="rowTo"></div>
+    <div class="legend">
+      <span><i class="w"></i>Work hours (8 AM – 5 PM)</span>
+      <span><i class="e"></i>Morning / evening (6–8 AM, 5–10 PM)</span>
+      <span><i class="n"></i>Night (10 PM – 6 AM)</span>
+      <span><i style="outline:3px solid var(--accent)"></i>Given time</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const Z = {
+  NZ: { tz: 'Pacific/Auckland', name: 'New Zealand', short: 'NZ', flag: '🇳🇿', cls: 'nz' },
+  PH: { tz: 'Asia/Manila',      name: 'Philippines', short: 'PH', flag: '🇵🇭', cls: 'ph' }
+};
+let src = 'NZ';
+const dst = () => (src === 'NZ' ? 'PH' : 'NZ');
+
+/* ---------- Time-zone helpers (DST-aware via Intl) ---------- */
+function parts(tz, date) {
+  const f = new Intl.DateTimeFormat('en-US', { timeZone: tz, year:'numeric', month:'2-digit', day:'2-digit',
+    hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23' });
+  const o = {}; f.formatToParts(date).forEach(p => o[p.type] = p.value);
+  return { y:+o.year, m:+o.month, d:+o.day, h:+o.hour, mi:+o.minute, s:+o.second };
+}
+function offsetMin(tz, date) {
+  const p = parts(tz, date);
+  const asUTC = Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi, p.s);
+  return Math.round((asUTC - Math.floor(date.getTime() / 1000) * 1000) / 60000);
+}
+function zonedToDate(tz, y, m, d, h, mi) {
+  const guess = Date.UTC(y, m - 1, d, h, mi);
+  const off1 = offsetMin(tz, new Date(guess));
+  let t = guess - off1 * 60000;
+  const off2 = offsetMin(tz, new Date(t));
+  if (off2 !== off1) t = guess - off2 * 60000;
+  return new Date(t);
+}
+const fmtTime = (tz, d, sec=false) => new Intl.DateTimeFormat('en-US', { timeZone: tz, hour:'numeric', minute:'2-digit', ...(sec?{second:'2-digit'}:{}), hour12:true }).format(d);
+const fmtDate = (tz, d) => new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday:'short', day:'numeric', month:'short', year:'numeric' }).format(d);
+const utcLabel = (tz, d) => { const o = offsetMin(tz, d); const h = Math.trunc(o/60), m = Math.abs(o%60); return 'UTC' + (o>=0?'+':'−') + Math.abs(h) + (m?':'+String(m).padStart(2,'0'):''); };
+const dayKey = p => p.y*10000 + p.m*100 + p.d;
+
+function periodOf(h) {
+  if (h >= 8 && h < 17) return { t:'🟢 Work hours', bg:'#dff3e6', c:'#166534', k:'w' };
+  if ((h >= 6 && h < 8) || (h >= 17 && h < 22)) return { t: h < 12 ? '🌅 Early morning' : '🌆 Evening', bg:'#fff1d6', c:'#92400e', k:'e' };
+  return { t:'🌙 Night', bg:'#e4e7f2', c:'#3b4466', k:'n' };
+}
+
+/* ---------- Analog dial ---------- */
+function drawDial(svg, color, p) {
+  const ticks = Array.from({length:12}, (_,i) => {
+    const a = i*30*Math.PI/180, r1 = i%3===0?38:41;
+    return `<line x1="${50+r1*Math.sin(a)}" y1="${50-r1*Math.cos(a)}" x2="${50+45*Math.sin(a)}" y2="${50-45*Math.cos(a)}" stroke="#9aa6b5" stroke-width="${i%3===0?2.2:1.2}" stroke-linecap="round"/>`;
+  }).join('');
+  const ha = ((p.h%12) + p.mi/60) * 30, ma = (p.mi + p.s/60) * 6, sa = p.s * 6;
+  const hand = (deg, len, w, col) => `<line x1="50" y1="50" x2="${50+len*Math.sin(deg*Math.PI/180)}" y2="${50-len*Math.cos(deg*Math.PI/180)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const night = p.h < 6 || p.h >= 18;
+  svg.innerHTML = `<circle cx="50" cy="50" r="48" fill="${night?'#1b2a3a':'#fff'}" stroke="${color}" stroke-width="3"/>${ticks}
+    ${hand(ha,24,4.5,night?'#fff':'#1b2a3a')}${hand(ma,35,3,night?'#fff':'#1b2a3a')}${hand(sa,38,1.2,color)}
+    <circle cx="50" cy="50" r="3" fill="${color}"/>`;
+}
+
+/* ---------- Live clocks ---------- */
+function tick() {
+  const now = new Date();
+  ['NZ','PH'].forEach(k => {
+    const z = Z[k], p = parts(z.tz, now), t = fmtTime(z.tz, now, true).split(' ');
+    document.getElementById('time'+k).innerHTML = `${t[0]}<small>${t[1]}</small>`;
+    document.getElementById('date'+k).textContent = fmtDate(z.tz, now);
+    document.getElementById('off'+k).textContent = utcLabel(z.tz, now);
+    const per = periodOf(p.h), el = document.getElementById('per'+k);
+    el.textContent = per.t; el.style.background = per.bg; el.style.color = per.c;
+    drawDial(document.getElementById('dial'+k), k==='NZ'?'#1f6feb':'#16a34a', p);
+  });
+  const diff = (offsetMin(Z.NZ.tz, now) - offsetMin(Z.PH.tz, now)) / 60;
+  document.getElementById('midHrs').textContent = `${Math.abs(diff)} hrs`;
+  document.getElementById('midTxt').textContent = diff >= 0 ? 'ahead of PH' : 'behind PH';
+  document.getElementById('diffPill').textContent = `NZ ${diff>=0?'+':'−'}${Math.abs(diff)}h vs PH`;
+  updateCountdown();
+}
+
+/* ---------- Converter ---------- */
+let currentInstant = null;
+function convert() {
+  const [y,m,d] = document.getElementById('inDate').value.split('-').map(Number);
+  const [h,mi] = (document.getElementById('inTime').value || '00:00').split(':').map(Number);
+  if (!y) return;
+  const S = Z[src], D = Z[dst()];
+  const inst = zonedToDate(S.tz, y, m, d, h, mi);
+  currentInstant = inst;
+
+  const pS = parts(S.tz, inst), pD = parts(D.tz, inst);
+  const rel = dayKey(pD) > dayKey(pS) ? '➡️ Next day' : dayKey(pD) < dayKey(pS) ? '⬅️ Previous day' : '✅ Same day';
+
+  const boxF = document.getElementById('boxFrom'), boxT = document.getElementById('boxTo');
+  boxF.className = 'res-box ' + S.cls; boxT.className = 'res-box ' + D.cls;
+  document.getElementById('fromLbl').textContent = `${S.flag} ${S.name} (given)`;
+  document.getElementById('toLbl').textContent = `${D.flag} ${D.name} (equivalent)`;
+  document.getElementById('fromTime').textContent = fmtTime(S.tz, inst);
+  document.getElementById('toTime').textContent = fmtTime(D.tz, inst);
+  document.getElementById('fromDate').textContent = fmtDate(S.tz, inst) + ' · ' + utcLabel(S.tz, inst);
+  document.getElementById('toDate').textContent = fmtDate(D.tz, inst) + ' · ' + utcLabel(D.tz, inst);
+  document.getElementById('fromBadge').textContent = periodOf(pS.h).t;
+  document.getElementById('toBadge').textContent = periodOf(pD.h).t + ' · ' + rel;
+
+  document.getElementById('summaryText').innerHTML =
+    `<b>${fmtTime(S.tz, inst)} ${S.short}</b> (${fmtDate(S.tz, inst)}) = <b>${fmtTime(D.tz, inst)} ${D.short}</b> (${fmtDate(D.tz, inst)})`;
+
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.t === document.getElementById('inTime').value));
+  buildTimeline(y, m, d, h);
+  updateCountdown();
+}
+
+function updateCountdown() {
+  if (!currentInstant) return;
+  const ms = currentInstant - new Date(), el = document.getElementById('countdown');
+  const abs = Math.abs(ms), hh = Math.floor(abs/3600000), mm = Math.floor(abs%3600000/60000);
+  const dd = Math.floor(hh/24), txt = (dd? dd+'d ':'') + (hh%24)+'h '+mm+'m';
+  el.textContent = Math.abs(ms) < 60000 ? '⏰ Happening now' : ms > 0 ? `⏳ Starts in ${txt}` : `This time was ${txt} ago`;
+}
+
+/* ---------- 24-hour timeline ---------- */
+function buildTimeline(y, m, d, selH) {
+  const S = Z[src], D = Z[dst()];
+  const rowF = document.getElementById('rowFrom'), rowT = document.getElementById('rowTo');
+  rowF.innerHTML = `<div class="tl-label">${S.flag} ${S.short} <small style="color:var(--muted);font-weight:500">(given)</small></div>`;
+  rowT.innerHTML = `<div class="tl-label">${D.flag} ${D.short}</div>`;
+  const now = new Date();
+  for (let h = 0; h < 24; h++) {
+    const inst = zonedToDate(S.tz, y, m, d, h, 0);
+    const pS = parts(S.tz, inst), pD = parts(D.tz, inst);
+    const isNow = now >= inst && now < new Date(inst.getTime() + 3600000);
+    const lbl = hr => { const a = hr%12===0?12:hr%12; return `${a}<small>${hr<12?'AM':'PM'}</small>`; };
+    const dayTag = dayKey(pD) > dayKey(pS) ? ' +1' : dayKey(pD) < dayKey(pS) ? ' −1' : '';
+    [[rowF, pS, ''], [rowT, pD, dayTag]].forEach(([row, p, tag]) => {
+      const c = document.createElement('div');
+      c.className = `tl-cell ${periodOf(p.h).k}${h===selH?' sel':''}${isNow?' now':''}`;
+      c.innerHTML = lbl(p.h) + (tag ? `<small>${tag}d</small>` : '');
+      c.title = `${fmtTime(S.tz, inst)} ${S.short} = ${fmtTime(D.tz, inst)} ${D.short}`;
+      c.onclick = () => { document.getElementById('inTime').value = String(h).padStart(2,'0') + ':00'; convert(); };
+      row.appendChild(c);
+    });
+  }
+}
+
+/* ---------- UI wiring ---------- */
+function setTodayIn(tz) {
+  const p = parts(tz, new Date());
+  document.getElementById('inDate').value = `${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d).padStart(2,'0')}`;
+}
+function setDir(k) {
+  src = k;
+  document.getElementById('dirNZ').classList.toggle('active', k==='NZ');
+  document.getElementById('dirPH').classList.toggle('active', k==='PH');
+  convert();
+}
+document.getElementById('dirNZ').onclick = () => setDir('NZ');
+document.getElementById('dirPH').onclick = () => setDir('PH');
+document.getElementById('inDate').oninput = convert;
+document.getElementById('inTime').oninput = convert;
+document.getElementById('btnNow').onclick = () => {
+  const p = parts(Z[src].tz, new Date());
+  setTodayIn(Z[src].tz);
+  document.getElementById('inTime').value = `${String(p.h).padStart(2,'0')}:${String(p.mi).padStart(2,'0')}`;
+  convert();
+};
+document.getElementById('btnCopy').onclick = function () {
+  navigator.clipboard.writeText(document.getElementById('summaryText').innerText).then(() => {
+    this.textContent = '✅ Copied'; setTimeout(() => this.textContent = '📋 Copy', 1500);
+  });
+};
+
+const chipTimes = ['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00'];
+document.getElementById('chips').innerHTML = chipTimes.map(t => {
+  const h = +t.slice(0,2), lab = `${h%12===0?12:h%12}:00 ${h<12?'AM':'PM'}`;
+  return `<button class="chip" data-t="${t}">${lab}</button>`;
+}).join('');
+document.querySelectorAll('.chip').forEach(c => c.onclick = () => { document.getElementById('inTime').value = c.dataset.t; convert(); });
+
+setTodayIn(Z.NZ.tz);
+tick(); convert();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
