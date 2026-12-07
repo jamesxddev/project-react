@@ -37,13 +37,17 @@ export function AudioEngine() {
   }, [reportEnded, reportError, registerPlayer])
 
   useEffect(() => {
-    const host = hostRef.current
-    if (!host) return
+    const container = hostRef.current
+    if (!container) return
+    // The iframe API replaces the element it is given. That node is created
+    // here so React still owns the container when this player unmounts.
+    const mount = document.createElement('div')
+    container.appendChild(mount)
     let cancelled = false
     let player: { destroy: () => void } | null = null
     loadYouTubeIframeApi()
       .then(() => {
-        if (cancelled || !hostRef.current) return
+        if (cancelled || !mount.isConnected) return
         const pending = commandRef.current
         const videoId = initialPlaybackVideo(pending, pausedRef.current)
         if (pending && videoId) {
@@ -51,7 +55,7 @@ export function AudioEngine() {
           wantsPlayRef.current = true
           appliedNonceRef.current = pending.nonce
         }
-        player = createYouTubePlayer(hostRef.current, {
+        player = createYouTubePlayer(mount, {
           onReady: (event) => {
             if (cancelled) return
             const handle: PlayerHandle = event.target
@@ -92,6 +96,7 @@ export function AudioEngine() {
       } catch {
         // The iframe API can throw if the player is destroyed before it is ready.
       }
+      container.replaceChildren()
     }
   }, [])
 

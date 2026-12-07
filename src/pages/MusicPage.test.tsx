@@ -89,6 +89,8 @@ describe('Music page', () => {
     expect(shellSource).toContain('PlayerChrome')
     expect(shellSource).toContain('data-player')
     expect(playerSource).toContain('loadYouTubeIframeApi')
+    expect(playerSource).toContain("document.createElement('div')")
+    expect(playerSource).toContain('container.replaceChildren()')
     expect(playerSource).toContain('Playback is unavailable.')
     expect(playerSource).toContain('role="alert"')
     expect(playerSource).not.toContain('.player-frame')
