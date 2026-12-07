@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { PlayerChrome } from '../music/PlayerChrome.tsx'
 import { MusicProvider, useMusic } from '../music/MusicProvider.tsx'
@@ -68,8 +68,12 @@ function ShellFrame({
   const onMusic = isMusicRoute(pathname)
   const mainRef = useRef<HTMLElement>(null)
 
-  useEffect(() => {
-    mainRef.current?.scrollTo(0, 0)
+  useLayoutEffect(() => {
+    const main = mainRef.current
+    if (!main) return
+    main.scrollTo(0, 0)
+    const id = window.setTimeout(() => main.scrollTo(0, 0), 0)
+    return () => window.clearTimeout(id)
   }, [pathname])
 
   return (

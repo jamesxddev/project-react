@@ -12,8 +12,11 @@ function fitCanvas(canvas: HTMLCanvasElement) {
   if (!parent) return
   const rect = parent.getBoundingClientRect()
   const dpr = window.devicePixelRatio || 1
-  canvas.width = Math.max(1, Math.floor(rect.width * dpr))
-  canvas.height = Math.max(1, Math.floor(rect.height * dpr))
+  const width = Math.max(1, Math.floor(rect.width * dpr))
+  const height = Math.max(1, Math.floor(rect.height * dpr))
+  if (canvas.width === width && canvas.height === height) return
+  canvas.width = width
+  canvas.height = height
 }
 
 export function PickleballPage({ initialScale = zoomDefault }: { initialScale?: number }) {
@@ -46,6 +49,8 @@ export function PickleballPage({ initialScale = zoomDefault }: { initialScale?: 
     }
 
     const redraw = () => {
+      const scrollport = canvas.closest('.shell-body')
+      if (scrollport instanceof HTMLElement && scrollport.scrollTop !== 0) scrollport.scrollTop = 0
       fitCanvas(canvas)
       const elapsed = performance.now() - startRef.current
       paint(media.matches ? restFrame() : sampleRally(Math.max(0, elapsed)))
