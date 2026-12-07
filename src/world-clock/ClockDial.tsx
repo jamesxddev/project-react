@@ -15,17 +15,17 @@ function hand(degrees: number, length: number, width: number, color: string) {
   )
 }
 
-export function ClockDial({ color, parts }: { color: string; parts: ZonedParts }) {
+export function ClockDial({ parts }: { parts: ZonedParts }) {
   const night = parts.h < 6 || parts.h >= 18
-  const face = night ? '#1b2a3a' : '#fff'
-  const handColor = night ? '#fff' : '#1b2a3a'
+  const face = night ? 'var(--wc-dial-night)' : 'var(--wc-dial-day)'
+  const handColor = night ? '#fff' : 'var(--text)'
   const hourAngle = ((parts.h % 12) + parts.mi / 60) * 30
   const minuteAngle = (parts.mi + parts.s / 60) * 6
   const secondAngle = parts.s * 6
 
   return (
     <svg viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="50" cy="50" r="48" fill={face} stroke={color} strokeWidth="3" />
+      <circle cx="50" cy="50" r="48" fill={face} stroke="var(--c)" strokeWidth="3" />
       {Array.from({ length: 12 }, (_, index) => {
         const angle = (index * 30 * Math.PI) / 180
         const inner = index % 3 === 0 ? 38 : 41
@@ -44,8 +44,8 @@ export function ClockDial({ color, parts }: { color: string; parts: ZonedParts }
       })}
       {hand(hourAngle, 24, 4.5, handColor)}
       {hand(minuteAngle, 35, 3, handColor)}
-      {hand(secondAngle, 38, 1.2, color)}
-      <circle cx="50" cy="50" r="3" fill={color} />
+      {hand(secondAngle, 38, 1.2, 'var(--c)')}
+      <circle cx="50" cy="50" r="3" fill="var(--c)" />
     </svg>
   )
 }
