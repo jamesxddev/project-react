@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { PlayerChrome } from '../music/PlayerChrome.tsx'
 import { MusicProvider, useMusic } from '../music/MusicProvider.tsx'
@@ -64,7 +64,13 @@ function ShellFrame({
   onClose: () => void
 }) {
   const { session } = useMusic()
-  const onMusic = isMusicRoute(useLocation().pathname)
+  const { pathname } = useLocation()
+  const onMusic = isMusicRoute(pathname)
+  const mainRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    mainRef.current?.scrollTo(0, 0)
+  }, [pathname])
 
   return (
     <div
@@ -79,7 +85,7 @@ function ShellFrame({
         <button type="button" className="backdrop" aria-label="Close menu" onClick={onClose} />
       ) : null}
       <Header sidebarHidden={sidebarHidden} onSidebarToggle={onSidebarToggle} />
-      <main className="shell-body">
+      <main ref={mainRef} className="shell-body">
         <Outlet />
       </main>
       <PlayerChrome />
