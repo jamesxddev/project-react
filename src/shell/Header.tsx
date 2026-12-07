@@ -3,12 +3,14 @@ import { useLocation } from 'react-router'
 import { drawingPath } from '../drawing/paths.ts'
 import { isMusicRoute, musicPath, musicSearchPath } from '../music/paths.ts'
 import { pickleballPath } from '../pickleball/paths.ts'
+import { worldClockPath } from '../world-clock/paths.ts'
 import { ProfileMenu } from './ProfileMenu.tsx'
 
 const titles: Record<string, string> = {
   '/': 'Home',
   '/projects': 'Projects',
   [drawingPath]: 'Drawing',
+  [worldClockPath]: 'World Clock',
   '/settings': 'Settings',
   '/account': 'Account settings',
   '/health/protein-calculator': 'Protein Calculator',

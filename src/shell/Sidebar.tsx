@@ -3,6 +3,7 @@ import {
   Calculator,
   ChevronDown,
   CircleDot,
+  Clock,
   Clapperboard,
   Folder,
   HeartPulse,
@@ -17,6 +18,7 @@ import { account, product } from '../content/placeholders.ts'
 import { drawingPath, isDrawingRoute } from '../drawing/paths.ts'
 import { isMusicRoute, musicPath } from '../music/paths.ts'
 import { pickleballPath } from '../pickleball/paths.ts'
+import { isWorldClockRoute, worldClockPath } from '../world-clock/paths.ts'
 import { ProfileAvatar } from './ProfileAvatar.tsx'
 
 export const proteinCalculatorPath = '/health/protein-calculator'
@@ -40,7 +42,7 @@ export function Sidebar({
   const { pathname } = useLocation()
   const healthForced = isHealthRoute(pathname)
   const musicForced = isEntertainmentRoute(pathname)
-  const projectsForced = isDrawingRoute(pathname)
+  const projectsForced = isDrawingRoute(pathname) || isWorldClockRoute(pathname)
   const [healthOpen, setHealthOpen] = useState(false)
   const [musicOpen, setMusicOpen] = useState(initialEntertainmentOpen)
   const [projectsOpen, setProjectsOpen] = useState(false)
@@ -50,7 +52,7 @@ export function Sidebar({
     setTrackedPath(pathname)
     if (isHealthRoute(trackedPath)) setHealthOpen(false)
     if (isEntertainmentRoute(trackedPath)) setMusicOpen(false)
-    if (isDrawingRoute(trackedPath)) setProjectsOpen(false)
+    if (isDrawingRoute(trackedPath) || isWorldClockRoute(trackedPath)) setProjectsOpen(false)
   }
 
   const healthExpanded = healthForced || healthOpen
@@ -160,6 +162,12 @@ export function Sidebar({
                   <NavLink to={drawingPath} className="nav-link nav-child">
                     <Pencil className="nav-icon" aria-hidden="true" />
                     <span>Drawing</span>
+                  </NavLink>
+                </li>
+                <li>
+                  <NavLink to={worldClockPath} className="nav-link nav-child">
+                    <Clock className="nav-icon" aria-hidden="true" />
+                    <span>World Clock</span>
                   </NavLink>
                 </li>
               </ul>
