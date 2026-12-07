@@ -19,7 +19,6 @@ import {
   periodOf,
   readDateTime,
   utcLabel,
-  zoneColor,
   type TimelineHour,
   type ZoneKey,
 } from '../world-clock/time.ts'
@@ -32,16 +31,14 @@ function LiveClock({ zone, now }: { zone: ZoneKey; now: Date }) {
 
   return (
     <div className={`clock-card ${place.tone}`}>
-      <ClockDial color={zoneColor(zone)} parts={wall} />
+      <ClockDial parts={wall} />
       <div>
         <div className="zone-name">
           {place.flag} {place.name} <span className="tag">{utcLabel(place.tz, now)}</span>
         </div>
         <div className="big-time">{face.time}<small>{face.meridiem}</small></div>
         <div className="date-line">{formatDate(place.tz, now)}</div>
-        <span className="period" style={{ background: period.background, color: period.color }}>
-          {period.label}
-        </span>
+        <span className={`period ${period.key}`}>{period.label}</span>
       </div>
     </div>
   )

@@ -9,19 +9,10 @@ export type ZonedParts = { y: number; m: number; d: number; h: number; mi: numbe
 
 export type DayPeriod = {
   label: string
-  background: string
-  color: string
   key: 'w' | 'e' | 'n'
 }
 
 export const CHIP_TIMES = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00']
-
-const NZ_COLOR = '#1f6feb'
-const PH_COLOR = '#16a34a'
-
-export function zoneColor(key: ZoneKey): string {
-  return key === 'NZ' ? NZ_COLOR : PH_COLOR
-}
 
 export function otherZone(source: ZoneKey): ZoneKey {
   return source === 'NZ' ? 'PH' : 'NZ'
@@ -104,18 +95,11 @@ export function dateInputValue(wall: ZonedParts): string {
 }
 
 export function periodOf(hour: number): DayPeriod {
-  if (hour >= 8 && hour < 17) {
-    return { label: '🟢 Work hours', background: '#dff3e6', color: '#166534', key: 'w' }
-  }
+  if (hour >= 8 && hour < 17) return { label: '🟢 Work hours', key: 'w' }
   if ((hour >= 6 && hour < 8) || (hour >= 17 && hour < 22)) {
-    return {
-      label: hour < 12 ? '🌅 Early morning' : '🌆 Evening',
-      background: '#fff1d6',
-      color: '#92400e',
-      key: 'e',
-    }
+    return { label: hour < 12 ? '🌅 Early morning' : '🌆 Evening', key: 'e' }
   }
-  return { label: '🌙 Night', background: '#e4e7f2', color: '#3b4466', key: 'n' }
+  return { label: '🌙 Night', key: 'n' }
 }
 
 export function hourFace(hour: number): { numeral: number; meridiem: 'AM' | 'PM' } {
