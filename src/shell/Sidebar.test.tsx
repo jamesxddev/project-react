@@ -179,6 +179,7 @@ describe('Sidebar health menu', () => {
     expect(sidebarSource).toContain('CircleDot')
     expect(sidebarSource).toContain('pickleballPath')
     expect(shellSource).toContain('isMusicRoute')
+    expect(shellSource).toContain('scrollTo(0, 0)')
     expect(shellSource).not.toContain('pickleball')
   })
 
