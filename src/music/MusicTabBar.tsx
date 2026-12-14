@@ -1,5 +1,5 @@
 import { House, Plus, Search } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { CreatePlaylistDialog } from './CreatePlaylistDialog.tsx'
 import { musicPath, musicSearchPath } from './paths.ts'
@@ -8,10 +8,13 @@ export function MusicTabBar() {
   const { pathname } = useLocation()
   const [creating, setCreating] = useState(false)
   const homeCurrent = pathname !== musicSearchPath
+  const tabIndex = homeCurrent ? 0 : 1
+  const tabStyle = { '--music-tab-index': tabIndex } as CSSProperties
 
   return (
     <>
-      <nav className="music-tab-bar" aria-label="Music">
+      <nav className="music-tab-bar" aria-label="Music" style={tabStyle}>
+        <span className="music-tab-indicator" aria-hidden="true" />
         <Link to={musicPath} className="music-tab" aria-current={homeCurrent ? 'page' : undefined}>
           <House className="music-tab-icon" aria-hidden="true" />
           <span>Home</span>

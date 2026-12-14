@@ -7,14 +7,19 @@ import { SongCover } from '../music/SongCover.tsx'
 import type { Library, Playlist } from '../music/library.ts'
 import { NowPlaying } from '../music/NowPlaying.tsx'
 import { fetchYouTubeTitle } from '../music/oembed.ts'
+import { useMusicPaneMotion } from '../music/music-pane-motion.tsx'
 import { useMusic } from '../music/MusicProvider.tsx'
-import { musicPath, playlistPath } from '../music/paths.ts'
+import { musicPath, playlistPath, type MusicNavDirection } from '../music/paths.ts'
 import { linkToFetch, titleForSave, titleFromLookup } from '../music/song-title.ts'
 import { playlistFile } from '../music/transfer.ts'
 import { parseYouTubeVideoUrl } from '../music/youtube-link.ts'
 import { useNarrow } from '../shell/useNarrow.ts'
 
 type DialogKind = 'create' | 'edit' | 'delete' | 'add' | null
+
+function libraryClass(motion: MusicNavDirection) {
+  return motion === 'none' ? 'panel music-library' : `panel music-library music-pane is-${motion}`
+}
 
 function playlistMatches(playlist: Playlist, query: string) {
   const needle = query.trim().toLowerCase()
@@ -50,6 +55,7 @@ function PlaylistLibrary() {
   const fileRef = useRef<HTMLInputElement>(null)
   const visiblePlaylists = music.library.playlists.filter((playlist) => playlistMatches(playlist, query))
   const narrow = useNarrow()
+  const motion = useMusicPaneMotion()
 
   useEffect(() => {
     if (searchOpen) searchRef.current?.focus()
@@ -100,7 +106,7 @@ function PlaylistLibrary() {
 
   return (
     <div className="music-layout">
-      <section className="panel music-library" aria-label="Playlists">
+      <section className={libraryClass(motion)} aria-label="Playlists">
         <div className="music-library-bar">
           <div className="music-library-actions">
             <button
@@ -205,6 +211,7 @@ function PlaylistSongs({ playlistId }: { playlistId: string }) {
   const [query, setQuery] = useState('')
   const searchRef = useRef<HTMLInputElement>(null)
   const narrow = useNarrow()
+  const motion = useMusicPaneMotion()
 
   useEffect(() => {
     if (searchOpen) searchRef.current?.focus()
@@ -291,7 +298,7 @@ function PlaylistSongs({ playlistId }: { playlistId: string }) {
 
   return (
     <div className="music-layout">
-      <section className="panel music-library" aria-label="Tracks">
+      <section className={libraryClass(motion)} aria-label="Tracks">
         <div className="music-library-bar">
           <Link to={musicPath} className="icon-button" aria-label="Back">
             <ChevronLeft className="player-icon" aria-hidden="true" />

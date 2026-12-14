@@ -22,6 +22,7 @@ import {
   type QueueState,
   type RepeatMode,
 } from './queue.ts'
+import { sleepDeadline, type SleepMinutes } from './sleep-timer.ts'
 import { loadLibrary, saveLibrary, type LibraryStorage } from './storage.ts'
 import { commitImport } from './transfer.ts'
 import type { PlayerHandle } from './youtube-player.ts'
@@ -48,6 +49,7 @@ type MusicContextValue = {
   shuffle: boolean
   volume: number
   muted: boolean
+  sleepMinutes: SleepMinutes | null
   currentTime: number
   duration: number
   unavailableIds: string[]
@@ -81,6 +83,7 @@ type MusicContextValue = {
   seek: (seconds: number) => void
   setVolume: (volume: number) => void
   toggleMute: () => void
+  setSleepTimer: (minutes: SleepMinutes | null) => void
   registerPlayer: (player: PlayerHandle | null) => void
   reportTime: (current: number, duration: number) => void
   reportEnded: () => void
@@ -135,6 +138,8 @@ export function MusicProvider({
   const [duration, setDuration] = useState(0)
   const [unavailableIds, setUnavailableIds] = useState<string[]>([])
   const [command, setCommand] = useState<PlaybackCommand | null>(null)
+  const [sleepMinutes, setSleepMinutes] = useState<SleepMinutes | null>(null)
+  const [sleepEndsAt, setSleepEndsAt] = useState<number | null>(null)
 
   const libraryRef = useRef(library)
   const sessionRef = useRef(session)
@@ -162,6 +167,21 @@ export function MusicProvider({
       videoId,
     }))
   }, [])
+
+  useEffect(() => {
+    if (sleepEndsAt == null) return
+    const delay = Math.max(0, sleepEndsAt - Date.now())
+    const timer = window.setTimeout(() => {
+      const current = sessionRef.current
+      if (current && !current.paused) {
+        setSession({ ...current, paused: true })
+        issue('pause', '')
+      }
+      setSleepMinutes(null)
+      setSleepEndsAt(null)
+    }, delay)
+    return () => window.clearTimeout(timer)
+  }, [sleepEndsAt, issue])
 
   const clearPlayback = useCallback(() => {
     setSession(null)
@@ -250,6 +270,7 @@ export function MusicProvider({
       shuffle,
       volume,
       muted,
+      sleepMinutes,
       currentTime,
       duration,
       unavailableIds,
@@ -488,6 +509,15 @@ export function MusicProvider({
         if (nextMuted) playerRef.current?.mute()
         else playerRef.current?.unMute()
       },
+      setSleepTimer: (minutes) => {
+        if (minutes == null) {
+          setSleepMinutes(null)
+          setSleepEndsAt(null)
+          return
+        }
+        setSleepMinutes(minutes)
+        setSleepEndsAt(sleepDeadline(minutes, Date.now()))
+      },
       registerPlayer: (player) => {
         playerRef.current = player
         if (!player) return
@@ -525,7 +555,7 @@ export function MusicProvider({
         )
       },
     }),
-    [applyResult, clearPlayback, command, commit, currentTime, duration, issue, library, muted, nowPlayingOpen, playPlaylist, queueOpen, repeat, selectedId, session, shuffle, unavailableIds, volume],
+    [applyResult, clearPlayback, command, commit, currentTime, duration, issue, library, muted, nowPlayingOpen, playPlaylist, queueOpen, repeat, selectedId, session, shuffle, sleepMinutes, unavailableIds, volume],
   )
 
   return <MusicContext.Provider value={value}>{children}</MusicContext.Provider>
