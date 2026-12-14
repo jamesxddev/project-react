@@ -1,7 +1,9 @@
-import { ChevronDown, Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react'
+import { ChevronDown, EllipsisVertical, Moon, Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react'
+import { useEffect, useRef, useState, type AnimationEvent } from 'react'
 import { SongCover } from './SongCover.tsx'
 import { useMusic } from './MusicProvider.tsx'
 import type { RepeatMode } from './queue.ts'
+import { sleepChoices, type SleepMinutes } from './sleep-timer.ts'
 
 function formatTime(seconds: number) {
   const total = Math.max(0, Math.floor(seconds))
@@ -22,9 +24,45 @@ function nextSongTitle(
   return titleFor(trackIds[nextIndex] ?? '')
 }
 
-export function NowPlaying({ presentation }: { presentation: 'sheet' | 'column' }) {
+export function NowPlaying({
+  presentation,
+  closing = false,
+  onClosed,
+}: {
+  presentation: 'sheet' | 'column'
+  closing?: boolean
+  onClosed?: () => void
+}) {
   const music = useMusic()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [volumeOpen, setVolumeOpen] = useState(false)
+  const [sleepOpen, setSleepOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const volumeSliderRef = useRef<HTMLInputElement>(null)
   const session = music.session
+
+  useEffect(() => {
+    if (!menuOpen) return
+    if (volumeOpen) volumeSliderRef.current?.focus()
+    function closeMenu() {
+      setMenuOpen(false)
+      setVolumeOpen(false)
+      setSleepOpen(false)
+    }
+    function onPointerDown(event: PointerEvent) {
+      if (!menuRef.current?.contains(event.target as Node)) closeMenu()
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') closeMenu()
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [menuOpen, volumeOpen])
+
   if (!session || session.trackIds.length === 0) return null
 
   const playlist = music.library.playlists.find((item) => item.id === session.playlistId)
@@ -41,16 +79,127 @@ export function NowPlaying({ presentation }: { presentation: 'sheet' | 'column' 
     document.getElementById('mini-player-open')?.focus()
   }
 
+  function onAnimationEnd(event: AnimationEvent<HTMLElement>) {
+    if (event.target !== event.currentTarget || !closing) return
+    onClosed?.()
+  }
+
+  function closeMenu() {
+    setMenuOpen(false)
+    setVolumeOpen(false)
+    setSleepOpen(false)
+  }
+
+  function chooseSleep(minutes: SleepMinutes) {
+    music.setSleepTimer(music.sleepMinutes === minutes ? null : minutes)
+    setSleepOpen(false)
+  }
+
+  function clearSleep() {
+    music.setSleepTimer(null)
+    setSleepOpen(false)
+  }
+
+  const sheetClass = closing ? 'now-playing now-playing-sheet is-closing' : 'now-playing now-playing-sheet'
+  const sleepOn = music.sleepMinutes != null
+
   return (
     <section
-      className={presentation === 'sheet' ? 'now-playing now-playing-sheet' : 'now-playing now-playing-column'}
+      className={presentation === 'sheet' ? sheetClass : 'now-playing now-playing-column'}
       aria-label="Now playing"
+      onAnimationEnd={presentation === 'sheet' ? onAnimationEnd : undefined}
     >
-      {presentation === 'sheet' ? (
-        <button type="button" className="now-playing-close icon-button" aria-label="Close" onClick={closeSheet}>
-          <ChevronDown className="player-icon" />
-        </button>
-      ) : null}
+      <div className="now-playing-bar">
+        {presentation === 'sheet' ? (
+          <button type="button" className="now-playing-close icon-button" aria-label="Close" onClick={closeSheet}>
+            <ChevronDown className="player-icon" />
+          </button>
+        ) : null}
+        <div className="now-playing-menu" ref={menuRef}>
+          <button
+            type="button"
+            className={menuOpen || sleepOn ? 'icon-button is-on' : 'icon-button'}
+            aria-label="Now playing options"
+            aria-expanded={menuOpen}
+            aria-controls="now-playing-options"
+            onClick={() => {
+              if (menuOpen) closeMenu()
+              else setMenuOpen(true)
+            }}
+          >
+            <EllipsisVertical className="player-icon" aria-hidden="true" />
+          </button>
+          {menuOpen ? (
+            <div id="now-playing-options" className="now-playing-menu-list" role="menu">
+              <button
+                type="button"
+                role="menuitem"
+                className={sleepOpen || sleepOn ? 'now-playing-option is-on' : 'now-playing-option'}
+                aria-expanded={sleepOpen}
+                onClick={() => {
+                  setVolumeOpen(false)
+                  setSleepOpen((open) => !open)
+                }}
+              >
+                <Moon className="player-icon" aria-hidden="true" />
+                Timer
+              </button>
+              {sleepOpen ? (
+                <div className="now-playing-option-panel" role="group" aria-label="Sleep timer minutes">
+                  {sleepChoices.map((minutes) => (
+                    <button
+                      key={minutes}
+                      type="button"
+                      aria-pressed={music.sleepMinutes === minutes}
+                      onClick={() => chooseSleep(minutes)}
+                    >
+                      {minutes} minutes
+                    </button>
+                  ))}
+                  {music.sleepMinutes != null ? (
+                    <button type="button" className="sleep-popover-remove" onClick={clearSleep}>
+                      Remove timer
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+              <button
+                type="button"
+                role="menuitem"
+                className={volumeOpen ? 'now-playing-option is-on' : 'now-playing-option'}
+                aria-expanded={volumeOpen}
+                aria-controls={volumeOpen ? 'volume-slider' : undefined}
+                onClick={() => {
+                  setSleepOpen(false)
+                  setVolumeOpen((open) => !open)
+                }}
+              >
+                {music.muted ? (
+                  <VolumeX className="player-icon" aria-hidden="true" />
+                ) : (
+                  <Volume2 className="player-icon" aria-hidden="true" />
+                )}
+                Volume
+              </button>
+              {volumeOpen ? (
+                <div className="now-playing-option-panel">
+                  <input
+                    id="volume-slider"
+                    ref={volumeSliderRef}
+                    type="range"
+                    aria-label="Volume level"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={music.volume}
+                    onChange={(event) => music.setVolume(Number(event.target.value))}
+                  />
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      </div>
       <SongCover videoId={track?.videoId ?? ''} title={track?.title ?? ''} className="cover-tile cover-tile-lg" />
       <p className="now-playing-title">{track?.title ?? ''}</p>
       <p className="now-playing-playlist">{playlist?.name ?? ''}</p>
@@ -100,26 +249,6 @@ export function NowPlaying({ presentation }: { presentation: 'sheet' | 'column' 
             onClick={music.cycleRepeatMode}
           >
             {music.repeat === 'one' ? <Repeat1 className="player-icon" /> : <Repeat className="player-icon" />}
-          </button>
-        </div>
-        <div className="transport-volume">
-          <input
-            type="range"
-            aria-label="Volume"
-            min={0}
-            max={100}
-            step={1}
-            value={music.volume}
-            onChange={(event) => music.setVolume(Number(event.target.value))}
-          />
-          <button
-            type="button"
-            className="icon-button"
-            aria-label={music.muted ? 'Unmute' : 'Mute'}
-            aria-pressed={music.muted}
-            onClick={music.toggleMute}
-          >
-            {music.muted ? <VolumeX className="player-icon" /> : <Volume2 className="player-icon" />}
           </button>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
 import { useNarrow } from '../shell/useNarrow.ts'
 import { AudioEngine } from './AudioEngine.tsx'
@@ -26,7 +26,56 @@ export function PlayerChrome() {
       <AudioEngine />
       {music.session ? <MiniPlayer wideMusic={wideMusic} raised={onMusic} /> : null}
       {onMusic ? <MusicTabBar /> : null}
-      {music.session && music.nowPlayingOpen && !wideMusic ? <NowPlaying presentation="sheet" /> : null}
+      {music.session && !wideMusic ? <NowPlayingSheet open={music.nowPlayingOpen} /> : null}
     </>
+  )
+}
+
+function NowPlayingSheet({ open }: { open: boolean }) {
+  const [shown, setShown] = useState(open)
+  const [closing, setClosing] = useState(false)
+  let visible = shown
+  let closingNow = closing
+
+  if (open) {
+    visible = true
+    closingNow = false
+    if (!shown || closing) {
+      setShown(true)
+      setClosing(false)
+    }
+  } else if (shown && !closing) {
+    const reduceMotion =
+      typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduceMotion) {
+      visible = false
+      setShown(false)
+    } else {
+      visible = true
+      closingNow = true
+      setClosing(true)
+    }
+  }
+
+  useEffect(() => {
+    if (!closing) return
+    const timer = window.setTimeout(() => {
+      setShown(false)
+      setClosing(false)
+    }, 400)
+    return () => window.clearTimeout(timer)
+  }, [closing])
+
+  if (!visible) return null
+
+  return (
+    <NowPlaying
+      presentation="sheet"
+      closing={closingNow}
+      onClosed={() => {
+        setShown(false)
+        setClosing(false)
+      }}
+    />
   )
 }

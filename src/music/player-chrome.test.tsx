@@ -5,6 +5,7 @@ import { saveLibrary, type LibraryStorage } from './storage.ts'
 import { MiniPlayer } from './MiniPlayer.tsx'
 import { MusicProvider, type Session } from './MusicProvider.tsx'
 import { NowPlaying } from './NowPlaying.tsx'
+import nowPlayingSource from './NowPlaying.tsx?raw'
 
 function memoryStorage(): LibraryStorage {
   const values = new Map<string, string>()
@@ -89,10 +90,23 @@ describe('player chrome', () => {
     expect(playing).toContain('aria-label="Next"')
     const surface = playing.slice(playing.indexOf('aria-label="Now playing"'))
     expect(playing).toContain('aria-label="Repeat off"')
+    expect(surface.indexOf('aria-label="Now playing options"')).toBeLessThan(surface.indexOf('aria-label="Shuffle off"'))
     expect(surface.indexOf('aria-label="Shuffle off"')).toBeLessThan(surface.indexOf('aria-label="Previous"'))
+    expect(surface).not.toContain('10 minutes')
+    expect(surface).not.toContain('Remove timer')
+    expect(surface).not.toContain('>Timer<')
+    expect(surface).not.toContain('>Volume<')
+    expect(nowPlayingSource).toContain('EllipsisVertical')
+    expect(nowPlayingSource).toContain('now-playing-option')
+    expect(nowPlayingSource).toContain('Timer')
+    expect(nowPlayingSource).toContain('Volume')
+    expect(nowPlayingSource).toContain('Remove timer')
+    expect(nowPlayingSource).toContain('setSleepTimer(null)')
     expect(surface.indexOf('aria-label="Previous"')).toBeLessThan(surface.indexOf('aria-label="Pause"'))
     expect(surface.indexOf('aria-label="Pause"')).toBeLessThan(surface.indexOf('aria-label="Next"'))
     expect(surface.indexOf('aria-label="Next"')).toBeLessThan(surface.indexOf('aria-label="Repeat off"'))
+    expect(surface).toContain('aria-expanded="false"')
+    expect(surface).not.toContain('id="volume-slider"')
     expect(playing).toContain('https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg')
     expect(playing).not.toContain('img.youtube.com')
     expect(playing).not.toContain('<iframe')
@@ -116,7 +130,9 @@ describe('player chrome', () => {
     expect(html).toContain('Up Next: Second')
     expect(html).toContain('up-next-track')
     expect(html).not.toContain('role="dialog"')
-    expect(html).not.toContain('aria-expanded')
+    expect(html).toContain('aria-label="Now playing options"')
+    expect(html).toContain('aria-expanded="false"')
+    expect(html).not.toContain('aria-expanded="true"')
     expect(html).not.toContain('up-next-sheet')
     expect(html).not.toContain('<iframe')
     expect(html).not.toContain('player-frame')
@@ -136,6 +152,9 @@ describe('player chrome', () => {
     expect(css).not.toContain('.player-frame')
     expect(css).not.toContain('grid-row: 3')
     expect(css).toContain('env(safe-area-inset-bottom)')
+    expect(css).toContain('@keyframes now-playing-open')
+    expect(css).toContain('@keyframes now-playing-close')
+    expect(css).toContain('@keyframes now-playing-column-open')
     expect(css).toContain('max-height: 100dvh')
     expect(css).toContain('overflow: auto')
     expect(css).not.toMatch(/icon-rail|64px/)

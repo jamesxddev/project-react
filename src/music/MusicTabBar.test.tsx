@@ -43,6 +43,8 @@ describe('music tab bar', () => {
 
     expect(html).toContain('aria-label="Music"')
     expect(html).toContain('class="music-tab-bar"')
+    expect(html).toContain('music-tab-indicator')
+    expect(html).toContain('--music-tab-index:0')
     expect(home).toBeGreaterThan(-1)
     expect(home).toBeLessThan(search)
     expect(search).toBeLessThan(create)
@@ -74,6 +76,7 @@ describe('music tab bar', () => {
     expect(html).toContain('<h1 class="page-title">Search</h1>')
     expect(html).not.toContain('No playlists yet.')
     expect(html).not.toContain('New playlist')
+    expect(html).toContain('--music-tab-index:1')
     const search = html.indexOf(`href="${musicSearchPath}"`)
     const searchLink = html.slice(html.lastIndexOf('<a', search), html.indexOf('>', search))
     expect(searchLink).toContain('aria-current="page"')
@@ -85,6 +88,9 @@ describe('music tab bar', () => {
 
     expect(html.indexOf('aria-current="page"')).toBeLessThan(html.indexOf('>Search<'))
     expect(css).toContain('.music-tab-bar')
+    expect(css).toContain('.music-tab-indicator')
+    expect(css).toContain('@keyframes music-nav-forward')
+    expect(css).toContain('@keyframes music-nav-back')
     expect(css).toContain('.mini-player.is-raised')
     expect(css).toContain('bottom: calc(var(--music-tab-height) + env(safe-area-inset-bottom))')
     const dialog = css.slice(css.indexOf('.music-dialog {'), css.indexOf('.music-dialog::backdrop'))

@@ -16,7 +16,19 @@ export function MiniPlayer({ wideMusic, raised = false }: { wideMusic: boolean; 
 
   function openNowPlaying() {
     if (wideMusic) {
-      document.getElementById('now-playing-column')?.focus()
+      const column = document.getElementById('now-playing-column')
+      column?.focus()
+      if (!column || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      column.classList.remove('is-revealed')
+      void column.offsetWidth
+      column.classList.add('is-revealed')
+      column.addEventListener(
+        'animationend',
+        (event) => {
+          if (event.target === column) column.classList.remove('is-revealed')
+        },
+        { once: true },
+      )
       return
     }
     music.openNowPlaying()
