@@ -102,6 +102,7 @@ describe('playlist library', () => {
       youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
       videoId: 'dQw4w9WgXcQ',
       title: 'Example title',
+      artist: 'Example artist',
       addedAt: now,
     }
     const added = addTrack(other.library, 'p1', track, later)
@@ -124,6 +125,7 @@ describe('playlist library', () => {
         youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
         videoId: 'dQw4w9WgXcQ',
         title: 'One',
+        artist: '',
         addedAt: now,
       },
       later,
@@ -137,6 +139,7 @@ describe('playlist library', () => {
         youtubeUrl: 'https://youtu.be/abcdefghijk',
         videoId: 'abcdefghijk',
         title: 'Two',
+        artist: '',
         addedAt: now,
       },
       later,
@@ -176,6 +179,7 @@ describe('playlist library', () => {
       youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
       videoId: 'dQw4w9WgXcQ',
       title: 'King of Kings',
+      artist: '',
       addedAt: now,
     })
     const again = saveSearchedSong(first, { ...song, trackId: 'track-2' })
@@ -196,6 +200,7 @@ describe('playlist library', () => {
               youtubeUrl: 'https://www.youtube.com/watch?v=abcdefghijk',
               videoId: 'abcdefghijk',
               title: 'Already here',
+              artist: '',
               addedAt: now,
             },
           ],

@@ -3,6 +3,7 @@ export type Track = {
   youtubeUrl: string
   videoId: string
   title: string
+  artist: string
   addedAt: string
 }
 
@@ -34,6 +35,7 @@ export type TrackDraft = {
   youtubeUrl: string
   videoId: string
   title: string
+  artist: string
   addedAt: string
 }
 
@@ -137,6 +139,7 @@ export function saveSearchedSong(
     youtubeUrl: `https://www.youtube.com/watch?v=${song.videoId}`,
     videoId: song.videoId,
     title: song.title,
+    artist: '',
     addedAt: song.now,
   }
   const saved = library.playlists.find((playlist) => playlist.id === SAVED_SONGS_PLAYLIST_ID)

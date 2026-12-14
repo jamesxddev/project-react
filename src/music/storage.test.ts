@@ -28,6 +28,7 @@ const library: Library = {
           youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
           videoId: 'dQw4w9WgXcQ',
           title: 'Example title',
+          artist: 'Example artist',
           addedAt: '2026-11-03T00:00:00.000Z',
         },
       ],
@@ -48,5 +49,29 @@ describe('music library storage', () => {
     expect(loadLibrary(memoryStorage('not json'))).toEqual(emptyLibrary)
     expect(loadLibrary(memoryStorage(JSON.stringify({ playlists: [{ id: 'p1' }] })))).toEqual(emptyLibrary)
     expect(loadLibrary(memoryStorage(JSON.stringify({ playlists: 'nope' })))).toEqual(emptyLibrary)
+  })
+
+  it('keeps a saved song when the artist was not stored yet', () => {
+    const raw = JSON.stringify({
+      playlists: [
+        {
+          id: 'p1',
+          name: 'Focus',
+          description: '',
+          createdAt: '2026-11-03T00:00:00.000Z',
+          updatedAt: '2026-11-03T00:00:00.000Z',
+          tracks: [
+            {
+              id: 't1',
+              youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+              videoId: 'dQw4w9WgXcQ',
+              title: 'Example title',
+              addedAt: '2026-11-03T00:00:00.000Z',
+            },
+          ],
+        },
+      ],
+    })
+    expect(loadLibrary(memoryStorage(raw)).playlists[0].tracks[0].artist).toBe('')
   })
 })

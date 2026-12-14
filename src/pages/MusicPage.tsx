@@ -25,7 +25,9 @@ function playlistMatches(playlist: Playlist, query: string) {
   const needle = query.trim().toLowerCase()
   if (!needle) return true
   if (playlist.name.toLowerCase().includes(needle)) return true
-  return playlist.tracks.some((track) => track.title.toLowerCase().includes(needle))
+  return playlist.tracks.some(
+    (track) => track.title.toLowerCase().includes(needle) || track.artist.toLowerCase().includes(needle),
+  )
 }
 
 export function MusicPage() {
@@ -205,6 +207,7 @@ function PlaylistSongs({ playlistId }: { playlistId: string }) {
   const [name, setName] = useState('')
   const [url, setUrl] = useState('')
   const [title, setTitle] = useState('')
+  const [artist, setArtist] = useState('')
   const [formError, setFormError] = useState('')
   const lookupRef = useRef(0)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -241,6 +244,7 @@ function PlaylistSongs({ playlistId }: { playlistId: string }) {
   function openAdd() {
     setUrl('')
     setTitle('')
+    setArtist('')
     setFormError('')
     setDialog('add')
   }
@@ -265,6 +269,7 @@ function PlaylistSongs({ playlistId }: { playlistId: string }) {
     const applied = titleFromLookup(lookupRef.current, request, fetched)
     if (!applied.apply) return
     setTitle(applied.title)
+    setArtist(applied.artist)
     if (!applied.title) setFormError('Enter a title. The video title could not be loaded.')
   }
 
@@ -285,6 +290,7 @@ function PlaylistSongs({ playlistId }: { playlistId: string }) {
       youtubeUrl: url.trim(),
       videoId: parsed.videoId,
       title: nextTitle,
+      artist: artist.trim(),
     })
     if (error) {
       setFormError(error)
@@ -294,7 +300,11 @@ function PlaylistSongs({ playlistId }: { playlistId: string }) {
   }
 
   const needle = query.trim().toLowerCase()
-  const visibleTracks = playlist?.tracks.filter((track) => track.title.toLowerCase().includes(needle)) ?? []
+  const visibleTracks =
+    playlist?.tracks.filter((track) => {
+      const haystack = `${track.title} ${track.artist}`.toLowerCase()
+      return haystack.includes(needle)
+    }) ?? []
 
   return (
     <div className="music-layout">
@@ -373,7 +383,10 @@ function PlaylistSongs({ playlistId }: { playlistId: string }) {
                   <li key={track.id} className="music-track">
                     <button type="button" className="music-playlist" onClick={() => music.playTrack(playlist.id, track.id)}>
                       <SongCover videoId={track.videoId} title={track.title} className="cover-tile music-playlist-avatar" />
-                      <span className="music-playlist-name">{track.title}</span>
+                      <span className="music-playlist-copy">
+                        <span className="music-playlist-name">{track.title}</span>
+                        {track.artist ? <span className="music-playlist-artist">{track.artist}</span> : null}
+                      </span>
                     </button>
                     <button
                       type="button"
@@ -453,6 +466,10 @@ function PlaylistSongs({ playlistId }: { playlistId: string }) {
               <label className="calculator-field">
                 Title
                 <input value={title} onChange={(event) => setTitle(event.target.value)} />
+              </label>
+              <label className="calculator-field">
+                Artist
+                <input value={artist} onChange={(event) => setArtist(event.target.value)} />
               </label>
               {formError ? (
                 <p className="calculator-error" role="alert">

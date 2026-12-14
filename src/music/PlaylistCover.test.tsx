@@ -7,6 +7,7 @@ function track(videoId: string): Track {
   return {
     id: videoId,
     title: videoId,
+    artist: '',
     youtubeUrl: `https://www.youtube.com/watch?v=${videoId}`,
     videoId,
     addedAt: '2026-11-03T00:00:00.000Z',

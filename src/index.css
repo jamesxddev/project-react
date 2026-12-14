@@ -824,11 +824,25 @@ button.nav-link {
   font-size: 0.55rem;
 }
 
+.music-playlist-copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
 .music-playlist-name {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.music-playlist-artist {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.8rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

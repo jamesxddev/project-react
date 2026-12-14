@@ -39,6 +39,7 @@ function libraryStorage() {
           {
             id: 'a',
             title: 'First',
+            artist: '',
             youtubeUrl: 'https://www.youtube.com/watch?v=abcdefghijk',
             videoId: 'abcdefghijk',
             addedAt: '2026-11-03T00:00:00.000Z',
@@ -46,6 +47,7 @@ function libraryStorage() {
           {
             id: 'b',
             title: 'Second',
+            artist: '',
             youtubeUrl: 'https://www.youtube.com/watch?v=bcdefghijkl',
             videoId: 'bcdefghijkl',
             addedAt: '2026-11-03T00:00:00.000Z',
@@ -53,6 +55,7 @@ function libraryStorage() {
           {
             id: 'c',
             title: 'Third',
+            artist: '',
             youtubeUrl: 'https://www.youtube.com/watch?v=cdefghijklm',
             videoId: 'cdefghijklm',
             addedAt: '2026-11-03T00:00:00.000Z',
