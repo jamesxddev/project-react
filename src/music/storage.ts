@@ -7,17 +7,28 @@ export type LibraryStorage = {
   setItem: (key: string, value: string) => void
 }
 
-function isTrack(value: unknown): value is Track {
-  if (!value || typeof value !== 'object') return false
-  const track = value as Track
-  return (
-    typeof track.id === 'string' &&
-    typeof track.youtubeUrl === 'string' &&
-    typeof track.videoId === 'string' &&
-    track.videoId.length === 11 &&
-    typeof track.title === 'string' &&
-    typeof track.addedAt === 'string'
-  )
+function readTrack(value: unknown): Track | null {
+  if (!value || typeof value !== 'object') return null
+  const track = value as Partial<Track>
+  if (
+    typeof track.id !== 'string' ||
+    typeof track.youtubeUrl !== 'string' ||
+    typeof track.videoId !== 'string' ||
+    track.videoId.length !== 11 ||
+    typeof track.title !== 'string' ||
+    typeof track.addedAt !== 'string' ||
+    (track.artist != null && typeof track.artist !== 'string')
+  ) {
+    return null
+  }
+  return {
+    id: track.id,
+    youtubeUrl: track.youtubeUrl,
+    videoId: track.videoId,
+    title: track.title,
+    artist: track.artist ?? '',
+    addedAt: track.addedAt,
+  }
 }
 
 function isPlaylist(value: unknown): value is Playlist {
@@ -30,8 +41,15 @@ function isPlaylist(value: unknown): value is Playlist {
     typeof playlist.createdAt === 'string' &&
     typeof playlist.updatedAt === 'string' &&
     Array.isArray(playlist.tracks) &&
-    playlist.tracks.every(isTrack)
+    playlist.tracks.every((track) => readTrack(track) !== null)
   )
+}
+
+function normalizePlaylist(playlist: Playlist): Playlist {
+  return {
+    ...playlist,
+    tracks: playlist.tracks.map((track) => readTrack(track)).filter((track): track is Track => track !== null),
+  }
 }
 
 export function parseLibrary(raw: string | null): Library {
@@ -43,7 +61,7 @@ export function parseLibrary(raw: string | null): Library {
     }
     const playlists = (value as Library).playlists
     if (!playlists.every(isPlaylist)) return emptyLibrary
-    return { playlists }
+    return { playlists: playlists.map(normalizePlaylist) }
   } catch {
     return emptyLibrary
   }

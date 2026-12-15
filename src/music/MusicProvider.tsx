@@ -63,7 +63,7 @@ type MusicContextValue = {
   deletePlaylist: (playlistId: string) => void
   addTrack: (
     playlistId: string,
-    track: { youtubeUrl: string; videoId: string; title: string },
+    track: { youtubeUrl: string; videoId: string; title: string; artist: string },
   ) => string | null
   saveSearchedSong: (videoId: string, title: string) => void
   removeTrack: (playlistId: string, trackId: string) => void

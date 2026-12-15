@@ -80,6 +80,7 @@ describe('music search page', () => {
               youtubeUrl: 'https://www.youtube.com/watch?v=abcdefghijk',
               videoId: 'abcdefghijk',
               title: 'Calm Lofi',
+              artist: '',
               addedAt: '2026-11-05T00:00:00.000Z',
             },
           ],

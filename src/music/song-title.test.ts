@@ -6,7 +6,11 @@ const watch = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
 describe('song title from a pasted link', () => {
   it('fills the title from an accepted link', () => {
     expect(linkToFetch(`  ${watch}  `)).toBe(watch)
-    expect(titleFromLookup(1, 1, 'Example title')).toEqual({ apply: true, title: 'Example title' })
+    expect(titleFromLookup(1, 1, { title: 'Example title', artist: 'Example artist' })).toEqual({
+      apply: true,
+      title: 'Example title',
+      artist: 'Example artist',
+    })
   })
 
   it('saves the edited title', () => {
@@ -17,7 +21,7 @@ describe('song title from a pasted link', () => {
   })
 
   it('leaves the title empty when lookup fails until a title is typed', () => {
-    expect(titleFromLookup(1, 1, null)).toEqual({ apply: true, title: '' })
+    expect(titleFromLookup(1, 1, null)).toEqual({ apply: true, title: '', artist: '' })
     expect(titleForSave('')).toBeNull()
     expect(titleForSave('Typed title')).toBe('Typed title')
   })
@@ -31,6 +35,6 @@ describe('song title from a pasted link', () => {
 
   it('ignores a lookup for a link that is no longer in the field', () => {
     expect(linkToFetch('not a link')).toBeNull()
-    expect(titleFromLookup(2, 1, 'Stale title')).toEqual({ apply: false })
+    expect(titleFromLookup(2, 1, { title: 'Stale title', artist: 'Stale artist' })).toEqual({ apply: false })
   })
 })
