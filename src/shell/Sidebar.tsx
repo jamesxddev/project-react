@@ -5,6 +5,7 @@ import {
   CircleDot,
   Clock,
   Clapperboard,
+  FlaskConical,
   Folder,
   HeartPulse,
   House,
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router'
 import { account, product } from '../content/placeholders.ts'
+import { isApiTestRoute, apiTestPath } from '../api-test/paths.ts'
 import { drawingPath, isDrawingRoute } from '../drawing/paths.ts'
 import { isMusicRoute, musicPath } from '../music/paths.ts'
 import { pickleballPath } from '../pickleball/paths.ts'
@@ -42,7 +44,7 @@ export function Sidebar({
   const { pathname } = useLocation()
   const healthForced = isHealthRoute(pathname)
   const musicForced = isEntertainmentRoute(pathname)
-  const projectsForced = isDrawingRoute(pathname) || isWorldClockRoute(pathname)
+  const projectsForced = isDrawingRoute(pathname) || isWorldClockRoute(pathname) || isApiTestRoute(pathname)
   const [healthOpen, setHealthOpen] = useState(false)
   const [musicOpen, setMusicOpen] = useState(initialEntertainmentOpen)
   const [projectsOpen, setProjectsOpen] = useState(false)
@@ -52,7 +54,7 @@ export function Sidebar({
     setTrackedPath(pathname)
     if (isHealthRoute(trackedPath)) setHealthOpen(false)
     if (isEntertainmentRoute(trackedPath)) setMusicOpen(false)
-    if (isDrawingRoute(trackedPath) || isWorldClockRoute(trackedPath)) setProjectsOpen(false)
+    if (isDrawingRoute(trackedPath) || isWorldClockRoute(trackedPath) || isApiTestRoute(trackedPath)) setProjectsOpen(false)
   }
 
   const healthExpanded = healthForced || healthOpen
@@ -168,6 +170,12 @@ export function Sidebar({
                   <NavLink to={worldClockPath} className="nav-link nav-child">
                     <Clock className="nav-icon" aria-hidden="true" />
                     <span>World Clock</span>
+                  </NavLink>
+                </li>
+                <li>
+                  <NavLink to={apiTestPath} className="nav-link nav-child">
+                    <FlaskConical className="nav-icon" aria-hidden="true" />
+                    <span>API Test</span>
                   </NavLink>
                 </li>
               </ul>

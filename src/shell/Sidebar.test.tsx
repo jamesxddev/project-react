@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import mainSource from '../main.tsx?raw'
+import { apiTestPath } from '../api-test/paths.ts'
 import { drawingPath } from '../drawing/paths.ts'
 import { worldClockPath } from '../world-clock/paths.ts'
 import { isMusicRoute } from '../music/paths.ts'
@@ -242,5 +243,29 @@ describe('Sidebar health menu', () => {
     expect(sidebarSource).toContain('Clock')
     expect(sidebarSource).toContain('isWorldClockRoute')
     expect(appSource).toContain('path="projects/world-clock" element={<WorldClockPage />}')
+  })
+
+  it('opens API Test under Projects after World Clock', () => {
+    const home = sidebar('/')
+    const page = sidebar(apiTestPath)
+    const clock = page.indexOf('>World Clock<')
+    const apiTest = page.indexOf('>API Test<')
+    const header = renderToStaticMarkup(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={[apiTestPath]}>
+          <Header sidebarHidden={false} onSidebarToggle={() => {}} />
+        </MemoryRouter>
+      </ThemeProvider>,
+    )
+
+    expect(home).not.toContain('>API Test<')
+    expect(clock).toBeGreaterThan(page.indexOf('>Projects<'))
+    expect(apiTest).toBeGreaterThan(clock)
+    expect(page).toContain('href="/projects/api-test"')
+    expect(page).toContain('aria-current="page"')
+    expect(header).toContain('API Test')
+    expect(sidebarSource).toContain('FlaskConical')
+    expect(sidebarSource).toContain('isApiTestRoute')
+    expect(appSource).toContain('path="projects/api-test" element={<ApiTestPage />}')
   })
 })
