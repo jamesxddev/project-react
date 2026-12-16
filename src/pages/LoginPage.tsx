@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import { loadGoogleIdentity, startGoogleSignIn } from '../auth/google.ts'
 import { product } from '../content/placeholders.ts'
 
 function GoogleMark() {
@@ -24,6 +26,31 @@ function GoogleMark() {
 }
 
 export function LoginPage() {
+  const [phase, setPhase] = useState<'idle' | 'signing-in' | 'signed-in' | 'error'>('idle')
+  const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    void loadGoogleIdentity().catch(() => {
+      setPhase('error')
+      setMessage('Google sign-in could not be loaded.')
+    })
+  }, [])
+
+  function onGoogleLogin() {
+    setPhase('signing-in')
+    setMessage('')
+    startGoogleSignIn({
+      onAccount: () => {
+        setPhase('signed-in')
+        setMessage('Signed in. Account details are in the browser console.')
+      },
+      onError: (error) => {
+        setPhase('error')
+        setMessage(error)
+      },
+    })
+  }
+
   return (
     <section className="login-screen" aria-label="Login">
       <div className="login-card">
@@ -32,10 +59,15 @@ export function LoginPage() {
         </span>
         <h2 className="login-title">Login</h2>
         <p className="login-copy">Continue with your Google account.</p>
-        <button type="button" className="google-login">
+        <button type="button" className="google-login" onClick={onGoogleLogin} disabled={phase === 'signing-in'}>
           <GoogleMark />
-          <span>Login with Google</span>
+          <span>{phase === 'signing-in' ? 'Waiting for Google…' : 'Login with Google'}</span>
         </button>
+        {message ? (
+          <p className={phase === 'error' ? 'calculator-error' : 'login-note'} role={phase === 'error' ? 'alert' : 'status'}>
+            {message}
+          </p>
+        ) : null}
       </div>
     </section>
   )
