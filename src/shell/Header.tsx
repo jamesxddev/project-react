@@ -1,6 +1,7 @@
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { useLocation } from 'react-router'
 import { apiTestPath } from '../api-test/paths.ts'
+import { loginPath } from '../auth/paths.ts'
 import { drawingPath } from '../drawing/paths.ts'
 import { isMusicRoute, musicPath, musicSearchPath } from '../music/paths.ts'
 import { pickleballPath } from '../pickleball/paths.ts'
@@ -13,6 +14,7 @@ const titles: Record<string, string> = {
   [drawingPath]: 'Drawing',
   [worldClockPath]: 'World Clock',
   [apiTestPath]: 'API Test',
+  [loginPath]: 'Login',
   '/settings': 'Settings',
   '/account': 'Account settings',
   '/health/protein-calculator': 'Protein Calculator',

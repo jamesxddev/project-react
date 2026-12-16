@@ -9,14 +9,16 @@ import {
   Folder,
   HeartPulse,
   House,
+  KeyRound,
+  LogIn,
   Music,
   Pencil,
-  Settings,
   Timer,
 } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router'
 import { account, product } from '../content/placeholders.ts'
 import { isApiTestRoute, apiTestPath } from '../api-test/paths.ts'
+import { isAuthRoute, loginPath } from '../auth/paths.ts'
 import { drawingPath, isDrawingRoute } from '../drawing/paths.ts'
 import { isMusicRoute, musicPath } from '../music/paths.ts'
 import { pickleballPath } from '../pickleball/paths.ts'
@@ -45,9 +47,11 @@ export function Sidebar({
   const healthForced = isHealthRoute(pathname)
   const musicForced = isEntertainmentRoute(pathname)
   const projectsForced = isDrawingRoute(pathname) || isWorldClockRoute(pathname) || isApiTestRoute(pathname)
+  const authForced = isAuthRoute(pathname)
   const [healthOpen, setHealthOpen] = useState(false)
   const [musicOpen, setMusicOpen] = useState(initialEntertainmentOpen)
   const [projectsOpen, setProjectsOpen] = useState(false)
+  const [authOpen, setAuthOpen] = useState(false)
   const [trackedPath, setTrackedPath] = useState(pathname)
 
   if (trackedPath !== pathname) {
@@ -55,11 +59,13 @@ export function Sidebar({
     if (isHealthRoute(trackedPath)) setHealthOpen(false)
     if (isEntertainmentRoute(trackedPath)) setMusicOpen(false)
     if (isDrawingRoute(trackedPath) || isWorldClockRoute(trackedPath) || isApiTestRoute(trackedPath)) setProjectsOpen(false)
+    if (isAuthRoute(trackedPath)) setAuthOpen(false)
   }
 
   const healthExpanded = healthForced || healthOpen
   const musicExpanded = musicForced || musicOpen
   const projectsExpanded = projectsForced || projectsOpen
+  const authExpanded = authForced || authOpen
 
   function toggleHealth() {
     if (healthForced) return
@@ -73,6 +79,11 @@ export function Sidebar({
 
   function toggleProjects() {
     setProjectsOpen((open) => !open)
+  }
+
+  function toggleAuth() {
+    if (authForced) return
+    setAuthOpen((open) => !open)
   }
 
   return (
@@ -182,10 +193,26 @@ export function Sidebar({
             ) : null}
           </li>
           <li>
-            <NavLink to="/settings" className="nav-link">
-              <Settings className="nav-icon" aria-hidden="true" />
-              <span>Settings</span>
-            </NavLink>
+            <button
+              type="button"
+              className="nav-link nav-group"
+              aria-expanded={authExpanded}
+              onClick={toggleAuth}
+            >
+              <KeyRound className="nav-icon" aria-hidden="true" />
+              <span>Auth</span>
+              <ChevronDown className="nav-chevron" aria-hidden="true" />
+            </button>
+            {authExpanded ? (
+              <ul className="nav-children">
+                <li>
+                  <NavLink to={loginPath} className="nav-link nav-child">
+                    <LogIn className="nav-icon" aria-hidden="true" />
+                    <span>Login</span>
+                  </NavLink>
+                </li>
+              </ul>
+            ) : null}
           </li>
         </ul>
       </nav>

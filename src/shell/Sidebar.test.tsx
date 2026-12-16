@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import mainSource from '../main.tsx?raw'
 import { apiTestPath } from '../api-test/paths.ts'
+import { loginPath } from '../auth/paths.ts'
 import { drawingPath } from '../drawing/paths.ts'
 import { worldClockPath } from '../world-clock/paths.ts'
 import { isMusicRoute } from '../music/paths.ts'
@@ -30,13 +31,14 @@ describe('Sidebar health menu', () => {
     const health = html.indexOf('>Health<')
     const entertainment = html.indexOf('>Entertainment<')
     const projects = html.indexOf('>Projects<')
-    const settings = html.indexOf('>Settings<')
+    const auth = html.indexOf('>Auth<')
 
     expect(home).toBeGreaterThan(-1)
     expect(home).toBeLessThan(health)
     expect(health).toBeLessThan(entertainment)
     expect(entertainment).toBeLessThan(projects)
-    expect(projects).toBeLessThan(settings)
+    expect(projects).toBeLessThan(auth)
+    expect(html).not.toContain('>Settings<')
     expect(html).toContain('aria-expanded="false"')
     expect(html).not.toContain('Protein Calculator')
     expect(html).not.toContain('>Music<')
@@ -189,7 +191,7 @@ describe('Sidebar health menu', () => {
     const drawing = sidebar(drawingPath)
     const entertainment = drawing.indexOf('>Entertainment<')
     const projects = drawing.indexOf('>Projects<')
-    const settings = drawing.indexOf('>Settings<')
+    const auth = drawing.indexOf('>Auth<')
     const child = drawing.indexOf('>Drawing<')
     const header = renderToStaticMarkup(
       <ThemeProvider>
@@ -200,7 +202,8 @@ describe('Sidebar health menu', () => {
     )
 
     expect(entertainment).toBeLessThan(projects)
-    expect(projects).toBeLessThan(settings)
+    expect(projects).toBeLessThan(auth)
+    expect(drawing).not.toContain('>Settings<')
     const beforeProjects = drawing.slice(0, projects)
     expect(home).not.toContain('>Drawing<')
     expect(beforeProjects.lastIndexOf('<button')).toBeGreaterThan(beforeProjects.lastIndexOf('<a '))
@@ -267,5 +270,36 @@ describe('Sidebar health menu', () => {
     expect(sidebarSource).toContain('FlaskConical')
     expect(sidebarSource).toContain('isApiTestRoute')
     expect(appSource).toContain('path="projects/api-test" element={<ApiTestPage />}')
+  })
+
+  it('opens Login under Auth after Projects', () => {
+    const home = sidebar('/')
+    const page = sidebar(loginPath)
+    const projects = page.indexOf('>Projects<')
+    const auth = page.indexOf('>Auth<')
+    const login = page.indexOf('>Login<')
+    const header = renderToStaticMarkup(
+      <ThemeProvider>
+        <MemoryRouter initialEntries={[loginPath]}>
+          <Header sidebarHidden={false} onSidebarToggle={() => {}} />
+        </MemoryRouter>
+      </ThemeProvider>,
+    )
+
+    expect(home).not.toContain('>Login<')
+    expect(projects).toBeGreaterThan(page.indexOf('>Entertainment<'))
+    expect(auth).toBeGreaterThan(projects)
+    expect(login).toBeGreaterThan(auth)
+    expect(page).not.toContain('>Settings<')
+    expect(page).toContain('href="/auth/login"')
+    expect(page).toContain('nav-child')
+    expect(page).toContain('aria-expanded="true"')
+    expect(page).toContain('aria-current="page"')
+    expect(header).toContain('Login')
+    expect(sidebarSource).toContain('KeyRound')
+    expect(sidebarSource).toContain('LogIn')
+    expect(sidebarSource).toContain('isAuthRoute')
+    expect(sidebarSource).toContain('setAuthOpen(false)')
+    expect(appSource).toContain('path="auth/login" element={<LoginPage />}')
   })
 })
